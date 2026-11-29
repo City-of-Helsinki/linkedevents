@@ -171,7 +171,6 @@ env = environ.Env(
     REDIS_PASSWORD=(str, None),
     SEAT_RESERVATION_DURATION=(int, 15),
     SECRET_KEY=(str, ""),
-    SECURE_PROXY_SSL_HEADER=(tuple, None),
     SENTRY_DSN=(str, ""),
     SENTRY_ENVIRONMENT=(str, "local"),
     SENTRY_PROFILE_SESSION_SAMPLE_RATE=(float, None),
