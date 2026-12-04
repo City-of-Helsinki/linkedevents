@@ -60,7 +60,6 @@ from events.models import (
     Video,
 )
 from events.utils import clean_text_fields
-from linkedevents.registry import viewset_classes_by_model
 from linkedevents.serializers import LinkedEventsSerializer, TranslatedModelSerializer
 from linkedevents.utils import (
     get_fixed_lang_codes,
@@ -94,18 +93,6 @@ def generate_id(namespace):
     postfix = base64.b32encode(struct.pack(">Q", int(t)).lstrip(b"\x00"))
     postfix = postfix.strip(b"=").lower().decode(encoding="UTF-8")
     return f"{namespace}:{postfix}"
-
-
-def _get_serializer_for_model(model, version="v1"):
-    viewset_cls = viewset_classes_by_model.get(model)
-    if viewset_cls is None:
-        return None
-    serializer = None
-    if hasattr(viewset_cls, "get_serializer_class_for_version"):
-        serializer = viewset_cls.get_serializer_class_for_version(version)
-    elif hasattr(viewset_cls, "serializer_class"):
-        serializer = viewset_cls.serializer_class
-    return serializer
 
 
 class DataSourceSerializer(LinkedEventsSerializer):
@@ -1622,25 +1609,4 @@ class EventSerializerV0_1(EventSerializer):  # noqa: N801
     def to_representation(self, obj):
         ret = super().to_representation(obj)
         _format_images_v0_1(ret)
-        return ret
-
-
-class SearchSerializer(serializers.Serializer):
-    def to_representation(self, search_result):
-        model = search_result.model
-        version = self.context["request"].version
-        ser_class = _get_serializer_for_model(model, version=version)
-        assert ser_class is not None, f"Serializer for {model} not found"
-        data = ser_class(search_result.object, context=self.context).data
-        data["resource_type"] = model._meta.model_name
-        data["score"] = search_result.score
-        return data
-
-
-class SearchSerializerV0_1(SearchSerializer):  # noqa: N801
-    def to_representation(self, search_result):
-        ret = super().to_representation(search_result)
-        if "resource_type" in ret:
-            ret["object_type"] = ret["resource_type"]
-            del ret["resource_type"]
         return ret
