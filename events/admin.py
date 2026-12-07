@@ -65,13 +65,24 @@ class EventAdmin(AutoIdBaseAdmin, TranslationAdmin, VersionAdmin):
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
-        # Auto-update has_start_time/has_end_time based on time fields,
-        # but only when saving from the Django admin. Importers set
-        # has_end_time=False explicitly for fallback times, so this must
-        # not run on their save path.
-        obj.has_start_time = bool(obj.start_time)
-        obj.has_end_time = bool(obj.end_time)
-        obj.save(update_fields=["has_start_time", "has_end_time", "last_modified_time"])
+        # Auto-update has_start_time/has_end_time, but only from the Django
+        # admin. Importers set has_end_time=False explicitly for populated
+        # fallback timestamps (events/importer/base.py), and the API relies on
+        # these flags to render date-only or missing end times
+        # (events/serializers.py). Overwriting them unconditionally would make
+        # such fallback timestamps look like exact times, and events with no
+        # known end would keep showing as upcoming after they start.
+        # Only touch a flag when its corresponding time field changed, so
+        # unrelated edits preserve the existing flags.
+        update_fields = ["last_modified_time"]
+        if "start_time" in form.changed_data:
+            obj.has_start_time = bool(obj.start_time)
+            update_fields.append("has_start_time")
+        if "end_time" in form.changed_data:
+            obj.has_end_time = bool(obj.end_time)
+            update_fields.append("has_end_time")
+        if len(update_fields) > 1:
+            obj.save(update_fields=update_fields)
 
     # TODO: only allow user_editable_resources editable fields
     fields = (
