@@ -85,6 +85,32 @@ class TestEventAdmin(TestCase):
         self.assertEqual(self.event.maximum_attendee_capacity, 1000000)
         self.assertEqual(self.event.minimum_attendee_capacity, 500000)
 
+    def test_create_event_sets_has_time_flags(self):
+        """A new event gets its flags derived from the submitted timestamps."""
+        start_time = timezone.now()
+        end_time = start_time + timedelta(hours=2)
+
+        self.client.post(
+            self.event_add_url,
+            self._get_request_data(self._time_data(start_time, end_time)),
+        )
+
+        new_event = Event.objects.last()
+        self.assertTrue(new_event.has_start_time)
+        self.assertTrue(new_event.has_end_time)
+
+    def test_create_event_without_times_clears_has_time_flags(self):
+        """The model defaults both flags to True, so creation must clear them."""
+        self.client.post(
+            self.event_add_url,
+            self._get_request_data({"start_time_0": "", "start_time_1": ""}),
+        )
+
+        new_event = Event.objects.last()
+        self.assertIsNone(new_event.start_time)
+        self.assertFalse(new_event.has_start_time)
+        self.assertTrue(new_event.has_end_time)
+
     def test_updating_time_fields_sets_has_time_flags(self):
         """Supplying a time field updates its flag, clearing it clears the flag."""
         start_time = timezone.now()
