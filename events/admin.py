@@ -62,7 +62,6 @@ class LocationFilter(AutocompleteFilter):
 
 
 class EventAdmin(AutoIdBaseAdmin, TranslationAdmin, VersionAdmin):
-
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
         # Auto-update has_start_time/has_end_time, but only from the Django
