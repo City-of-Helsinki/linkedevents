@@ -62,6 +62,17 @@ class LocationFilter(AutocompleteFilter):
 
 
 class EventAdmin(AutoIdBaseAdmin, TranslationAdmin, VersionAdmin):
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        # Auto-update has_start_time/has_end_time based on time fields,
+        # but only when saving from the Django admin. Importers set
+        # has_end_time=False explicitly for fallback times, so this must
+        # not run on their save path.
+        obj.has_start_time = bool(obj.start_time)
+        obj.has_end_time = bool(obj.end_time)
+        obj.save(update_fields=["has_start_time", "has_end_time", "last_modified_time"])
+
     # TODO: only allow user_editable_resources editable fields
     fields = (
         "id",
