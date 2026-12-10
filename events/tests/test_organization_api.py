@@ -8,6 +8,7 @@ from resilient_logger.models import ResilientLogEntry
 from rest_framework import status
 
 from events.api import OrganizationDetailSerializer
+from events.tests.factories import OrganizationFactory
 from events.tests.utils import assert_fields_exist
 from events.tests.utils import versioned_reverse as reverse
 from helevents.tests.factories import UserFactory
@@ -822,6 +823,48 @@ def test_get_organization_list_html_renders(api_client, event):
     url = reverse("organization-list", version="v1")
     response = api_client.get(url, data=None, headers={"accept": "text/html"})
     assert response.status_code == status.HTTP_200_OK, str(response.content)
+
+
+@pytest.mark.django_db
+def test_organization_list_child_filter_includes_sub_organizations(
+    api_client, organization, organization2
+):
+    organization2.parent = organization
+    organization2.save(update_fields=["parent"])
+    organization3 = OrganizationFactory(parent=organization2)
+    url = reverse("organization-list", version="v1")
+
+    response = api_client.get(url, {"child": organization3.id}, format="json")
+
+    assert response.status_code == status.HTTP_200_OK
+    data = {org["id"]: org for org in response.data["data"]}
+    assert set(data) == {organization.id, organization2.id}
+    assert data[organization.id]["sub_organizations"] == [
+        organization_id(organization2.id)
+    ]
+    assert data[organization2.id]["sub_organizations"] == [
+        organization_id(organization3.id)
+    ]
+
+
+@pytest.mark.django_db
+def test_organization_list_parent_filter_includes_sub_organizations(
+    api_client, organization, organization2
+):
+    organization2.parent = organization
+    organization2.save(update_fields=["parent"])
+    organization3 = OrganizationFactory(parent=organization2)
+    url = reverse("organization-list", version="v1")
+
+    response = api_client.get(url, {"parent": organization.id}, format="json")
+
+    assert response.status_code == status.HTTP_200_OK
+    data = {org["id"]: org for org in response.data["data"]}
+    assert set(data) == {organization2.id, organization3.id}
+    assert data[organization2.id]["sub_organizations"] == [
+        organization_id(organization3.id)
+    ]
+    assert data[organization3.id]["sub_organizations"] == []
 
 
 @pytest.mark.parametrize("user_role", ["superuser", "financial_admin"])
