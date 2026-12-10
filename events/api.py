@@ -1157,23 +1157,7 @@ class OrganizationViewSet(
             return OrganizationListSerializer
 
     def get_queryset(self):
-        queryset = Organization.objects.prefetch_related(
-            "regular_users",
-            "financial_admin_users",
-            "registration_admin_users",
-            "admin_users",
-        ).prefetch_related(
-            Prefetch(
-                "children",
-                queryset=Organization.objects.filter(internal_type="normal"),  # noqa E501
-                to_attr="prefetched_sub_organizations",
-            ),
-            Prefetch(
-                "children",
-                queryset=Organization.objects.filter(internal_type="affiliated"),  # noqa E501
-                to_attr="prefetched_affiliated_organizations",
-            ),
-        )
+        queryset = Organization.objects.all()
         child_id = self.request.query_params.get("child", None)
         if child_id:
             try:
@@ -1187,7 +1171,25 @@ class OrganizationViewSet(
                 queryset = queryset.get(id=parent_id).get_descendants()
             except Organization.DoesNotExist:
                 queryset = queryset.none()
-        return queryset
+
+        # get_ancestors() and get_descendants() return new querysets, so the
+        # prefetches must be applied last or they are lost for those filters.
+        return queryset.prefetch_related(
+            "regular_users",
+            "financial_admin_users",
+            "registration_admin_users",
+            "admin_users",
+            Prefetch(
+                "children",
+                queryset=Organization.objects.filter(internal_type="normal"),  # noqa E501
+                to_attr="prefetched_sub_organizations",
+            ),
+            Prefetch(
+                "children",
+                queryset=Organization.objects.filter(internal_type="affiliated"),  # noqa E501
+                to_attr="prefetched_affiliated_organizations",
+            ),
+        )
 
     @staticmethod
     def _get_web_store_objects(organization, relation_name):
