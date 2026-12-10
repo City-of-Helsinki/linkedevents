@@ -334,6 +334,7 @@ def test_create_organization_with_sub_organizations(
     }
 
     response = assert_create_organization(user_api_client, payload)
+    assert set(response.data["sub_organizations"]) == set(payload["sub_organizations"])
     org_id = response.data["id"]
     response = get_organization(user_api_client, org_id)
     assert set(response.data["sub_organizations"]) == set(payload["sub_organizations"])
@@ -381,6 +382,9 @@ def test_create_organization_with_affiliated_organizations(
         i.save()
 
     response = assert_create_organization(user_api_client, payload)
+    assert set(response.data["affiliated_organizations"]) == set(
+        payload["affiliated_organizations"]
+    )
     org_id = response.data["id"]
     response = get_organization(user_api_client, org_id)
     assert set(response.data["affiliated_organizations"]) == set(
@@ -636,6 +640,25 @@ def test_admin_user_can_update_organization(
     assert user in organization.admin_users.all()
     if users_key:
         assert user2_with_user_type in getattr(organization, users_key).all()
+
+
+@pytest.mark.parametrize("method", ["put", "patch"])
+@pytest.mark.django_db
+def test_update_organization_response_includes_sub_organizations(
+    user_api_client, organization, organization2, method
+):
+    organization2.parent = organization
+    organization2.save(update_fields=["parent"])
+    payload = {"id": organization.id, "name": edited_organization_name}
+
+    if method == "put":
+        response = assert_update_organization(user_api_client, organization.pk, payload)
+    else:
+        response = patch_organization(user_api_client, organization.pk, payload)
+        assert response.status_code == status.HTTP_200_OK
+
+    assert response.data["sub_organizations"] == [organization_id(organization2.pk)]
+    assert response.data["affiliated_organizations"] == []
 
 
 @pytest.mark.django_db

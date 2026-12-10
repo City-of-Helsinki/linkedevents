@@ -810,6 +810,18 @@ class OrganizationDetailSerializer(OrganizationListSerializer):
             )
             created_org.children.add(*conn_org)
 
+    @staticmethod
+    def _set_prefetched_organizations(org):
+        # The related fields are read from these attributes, which the viewset's
+        # queryset normally prefetches. A newly created instance has no such
+        # attributes, so they must be set for the create response.
+        org.prefetched_sub_organizations = list(
+            org.children.filter(internal_type=Organization.NORMAL)
+        )
+        org.prefetched_affiliated_organizations = list(
+            org.children.filter(internal_type=Organization.AFFILIATED)
+        )
+
     @transaction.atomic
     def create(self, validated_data):
         # Add current user to admin users
@@ -838,7 +850,7 @@ class OrganizationDetailSerializer(OrganizationListSerializer):
 
         org = super().create(validated_data)
         self.connect_organizations(conn_orgs_in_request, org)
-
+        self._set_prefetched_organizations(org)
         if not settings.WEB_STORE_INTEGRATION_ENABLED:
             return org
 
