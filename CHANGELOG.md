@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.0.0](https://github.com/City-of-Helsinki/linkedevents/compare/linkedevents-v3.33.1...linkedevents-v4.0.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove deprecated Elasticsearch-based search API endpoint
+
+### Features
+
+* Remove deprecated Elasticsearch-based search API endpoint ([758bbac](https://github.com/City-of-Helsinki/linkedevents/commit/758bbacf72f3fc567799630320d04f1e19ac49fc))
+
 ## [3.33.1](https://github.com/City-of-Helsinki/linkedevents/compare/linkedevents-v3.33.0...linkedevents-v3.33.1) (2026-11-23)
 
 
