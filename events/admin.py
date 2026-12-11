@@ -62,6 +62,26 @@ class LocationFilter(AutocompleteFilter):
 
 
 class EventAdmin(AutoIdBaseAdmin, TranslationAdmin, VersionAdmin):
+    def save_model(self, request, obj, form, change):
+        # Auto-update has_start_time/has_end_time, but only from the Django
+        # admin. Importers store populated fallback timestamps with these
+        # flags set to False (events/importer/base.py), and the API relies on
+        # them to render date-only or missing end times
+        # (events/serializers.py). Deriving the flags from the timestamps on
+        # every save would make such placeholders look like exact times, and
+        # events with no known end would keep showing as upcoming after they
+        # start.
+        #
+        # So only set a flag when the event is being created, or when the
+        # corresponding time field is actually being changed. Clearing a time
+        # field still clears its flag; an unrelated edit leaves both flags as
+        # they are.
+        if not change or "start_time" in form.changed_data:
+            obj.has_start_time = bool(obj.start_time)
+        if not change or "end_time" in form.changed_data:
+            obj.has_end_time = bool(obj.end_time)
+        super().save_model(request, obj, form, change)
+
     # TODO: only allow user_editable_resources editable fields
     fields = (
         "id",
