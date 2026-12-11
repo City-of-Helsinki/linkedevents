@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.0.1](https://github.com/City-of-Helsinki/linkedevents/compare/linkedevents-v4.0.0...linkedevents-v4.0.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* Include sub-organizations in organization child/parent filters ([90185c1](https://github.com/City-of-Helsinki/linkedevents/commit/90185c1086a3e0ee80504197f57ed27dd051f325))
+* Include sub-organizations in organization create response ([00511bf](https://github.com/City-of-Helsinki/linkedevents/commit/00511bf4f027aeef0ed94a66dd5c5334117e5314))
+
 ## [4.0.0](https://github.com/City-of-Helsinki/linkedevents/compare/linkedevents-v3.33.1...linkedevents-v4.0.0) (2026-12-10)
 
 
