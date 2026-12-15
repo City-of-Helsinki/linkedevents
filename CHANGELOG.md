@@ -1,5 +1,20 @@
 # Changelog
 
+## [4.0.2](https://github.com/City-of-Helsinki/linkedevents/compare/linkedevents-v4.0.1...linkedevents-v4.0.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* Preserve false time flags when unrelated fields change ([05b03a3](https://github.com/City-of-Helsinki/linkedevents/commit/05b03a305c31bbc749039dade04f82fd1ef1cd56))
+* Reserve time flags when the corresponding time field is unchanged ([d755c58](https://github.com/City-of-Helsinki/linkedevents/commit/d755c5843d97d964dd07215dd460bb66b1742004))
+* Set the flags before the inherited save ([7b8b206](https://github.com/City-of-Helsinki/linkedevents/commit/7b8b2062a47ad72a86469b459fe7e4756ee52d92))
+* Update has_end_time when updating end_time from Django admin ([7cd266f](https://github.com/City-of-Helsinki/linkedevents/commit/7cd266f6c91b22b17c8f550553e7d7b934443831))
+
+
+### Dependencies
+
+* Bump django from 5.2.17 to 5.2.20 ([7518b87](https://github.com/City-of-Helsinki/linkedevents/commit/7518b872f0ad8e5fb8c3b7ad7a49b7b8eb77e3ee))
+
 ## [4.0.1](https://github.com/City-of-Helsinki/linkedevents/compare/linkedevents-v4.0.0...linkedevents-v4.0.1) (2026-12-11)
 
 
