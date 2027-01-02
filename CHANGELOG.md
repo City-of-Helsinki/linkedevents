@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.3](https://github.com/City-of-Helsinki/linkedevents/compare/linkedevents-v4.0.2...linkedevents-v4.0.3) (2027-01-02)
+
+
+### Dependencies
+
+* Bump sqlparse from 0.6.0 to 0.6.1 ([c86c358](https://github.com/City-of-Helsinki/linkedevents/commit/c86c3580cf1fc2739da49bb33fed2306860d36f5))
+
 ## [4.0.2](https://github.com/City-of-Helsinki/linkedevents/compare/linkedevents-v4.0.1...linkedevents-v4.0.2) (2026-12-15)
 
 
